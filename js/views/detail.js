@@ -11,6 +11,7 @@ import { openNoteViewer } from './note-dialog.js';
 import { openShareDialog } from './share-dialog.js';
 import { routeSvg } from '../route-svg.js';
 import { toGpx } from '../gpx.js';
+import { toKml } from '../kml.js';
 import { loadSettings } from '../settings-store.js';
 import * as fmt from '../format.js';
 import { toast, confirmDialog, downloadText, safeFileName } from '../ui.js';
@@ -122,6 +123,7 @@ export async function render(root, { params, navigate }) {
     <div class="row actions">
       <button class="btn btn-secondary" data-action="share">🖼 공유 카드</button>
       <button class="btn btn-secondary" data-action="gpx">⬇ GPX 내보내기</button>
+      <button class="btn btn-secondary" data-action="kml" title="Google 내 지도·Google Earth 에서 열 수 있는 KML 파일">⬇ KML 내보내기</button>
       <button class="btn btn-danger-ghost" data-action="delete">삭제</button>
     </div>
   </section>`;
@@ -244,6 +246,10 @@ export async function render(root, { params, navigate }) {
       openShareDialog(activity).catch((err) => toast(`공유 카드를 만들지 못했습니다: ${err?.message ?? err}`, { type: 'error' }));
     } else if (action === 'gpx') {
       downloadText(`${safeFileName(activity.name)}.gpx`, toGpx(activity), 'application/gpx+xml');
+    } else if (action === 'kml') {
+      const kml = toKml(activity, { notes, photos: photoState.photos });
+      downloadText(`${safeFileName(activity.name)}.kml`, kml, 'application/vnd.google-earth.kml+xml');
+      toast('KML 을 저장했습니다. Google 내 지도(mymaps.google.com) → 가져오기로 여세요.');
     } else if (action === 'delete') {
       if (!(await confirmDialog(`'${activity.name}' 활동을 삭제할까요? 되돌릴 수 없습니다.`))) return;
       await deleteActivity(activity.id);
